@@ -1,0 +1,154 @@
+<mujocoinclude>
+
+    <!--
+        1x3 square-hole test tube rack, fixed to the world (no freejoint).
+
+        Hole centres (rack-local): x = -0.04, 0.00, +0.04; y = 0.
+        Each hole is a true concave pocket assembled from non-overlapping
+        structural convex boxes (base, 2 side walls, 4 cross walls):
+            x clear span : 34 mm  (x_c +/- 0.017)
+            y clear span : 34 mm  (y   +/- 0.017)
+            depth        : 49 mm  (z = 0.006 ... 0.055)
+        With a 26 mm tube this gives 4 mm radial clearance per side
+        (8 mm total clearance per axis).
+
+        The four rim chamfers per hole are thin 45-degree boxes; unit quats
+        encode the +/-45 deg rotations so the asset is independent of the
+        compiler angle units.
+        Their inner-most points lie exactly on the clearance envelope
+        (|x-x_c| = 0.017 or |y| = 0.017) and they only flare outward /
+        upward, so they never intrude into the vertical insertion channel.
+        On the partitions the two opposing end chamfers meet in a small
+        ridge above z = 0.055 at the wall centre line; that overlap is
+        entirely outside both adjacent 34 mm channels.
+
+        All rack geoms carry priority="1" so that contacts with the tube
+        use the rack's own 0.6 friction (MuJoCo otherwise takes the
+        element-wise max with the tube's 1.2, whose 50 deg friction angle
+        would self-lock on the 45 deg chamfers).  With 0.6 the 45 deg
+        lead-ins let a 6 mm off-centre tube slide smoothly into the hole.
+    -->
+    <worldbody>
+        <body name="test_tube_rack" pos="0.34 -0.12 0.800">
+
+            <!-- Base plate: z in [0.000, 0.006], 126 x 46 mm. -->
+            <geom name="rack_base" type="box" pos="0 0 0.003"
+                  size="0.063 0.023 0.003" rgba="0.22 0.28 0.34 1"
+                  priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+
+            <!-- Long front/back side walls: y in [-0.023,-0.017] and [0.017,0.023],
+                 z in [0.006, 0.055]. -->
+            <geom name="rack_side_y_pos" type="box" pos="0 0.020 0.0305"
+                  size="0.063 0.003 0.0245" rgba="0.88 0.90 0.92 1"
+                  priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_side_y_neg" type="box" pos="0 -0.020 0.0305"
+                  size="0.063 0.003 0.0245" rgba="0.88 0.90 0.92 1"
+                  priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+
+            <!-- Four cross walls / end plates at x = -0.060, -0.020, +0.020, +0.060.
+                 They are 6 mm thick and span y in [-0.017, 0.017]. -->
+            <geom name="rack_wall_0" type="box" pos="-0.060 0 0.0305"
+                  size="0.003 0.017 0.0245" rgba="0.84 0.87 0.90 1"
+                  priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_wall_1" type="box" pos="-0.020 0 0.0305"
+                  size="0.003 0.017 0.0245" rgba="0.84 0.87 0.90 1"
+                  priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_wall_2" type="box" pos="0.020 0 0.0305"
+                  size="0.003 0.017 0.0245" rgba="0.84 0.87 0.90 1"
+                  priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_wall_3" type="box" pos="0.060 0 0.0305"
+                  size="0.003 0.017 0.0245" rgba="0.84 0.87 0.90 1"
+                  priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+
+            <!-- ============================================================
+                 Hole 0 (x = -0.040)
+                 ============================================================ -->
+            <!-- +y lead-in: inner-most point exactly y=0.017; the 45-degree
+                 ramp spans y=0.017..0.0219, z=0.0561..0.0610. -->
+            <geom name="rack_chamfer_y_pos_0" type="box" pos="-0.04 0.0199981 0.0579981"
+                  size="0.016 0.0008 0.00344" quat="0.9238795 -0.3826834 0 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <!-- -y lead-in: mirrored about y=0. -->
+            <geom name="rack_chamfer_y_neg_0" type="box" pos="-0.04 -0.0199981 0.0579981"
+                  size="0.016 0.0008 0.00344" quat="0.9238795 0.3826834 0 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <!-- +x lead-in on the wall at x = -0.020; its 45-degree ramp runs
+                 from the hole edge (x=-0.023) up to the wall centre line
+                 (x=-0.020, z=0.0591), and the box stays clear of hole 0's
+                 neighbour channel (which starts at x=-0.017). -->
+            <geom name="rack_chamfer_x_pos_0" type="box" pos="-0.0209343 0 0.0570657"
+                  size="0.0008 0.016 0.0021213" quat="0.9238795 0 0.3826834 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <!-- -x lead-in on the outer end wall at x = -0.060. -->
+            <geom name="rack_chamfer_x_neg_0" type="box" pos="-0.0590657 0 0.0570657"
+                  size="0.0008 0.016 0.0021213" quat="0.9238795 0 -0.3826834 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+
+            <!-- ============================================================
+                 Hole 1 (x = 0.000)
+                 ============================================================ -->
+            <geom name="rack_chamfer_y_pos_1" type="box" pos="0 0.0199981 0.0579981"
+                  size="0.016 0.0008 0.00344" quat="0.9238795 -0.3826834 0 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_chamfer_y_neg_1" type="box" pos="0 -0.0199981 0.0579981"
+                  size="0.016 0.0008 0.00344" quat="0.9238795 0.3826834 0 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_chamfer_x_pos_1" type="box" pos="0.0190657 0 0.0570657"
+                  size="0.0008 0.016 0.0021213" quat="0.9238795 0 0.3826834 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_chamfer_x_neg_1" type="box" pos="-0.0190657 0 0.0570657"
+                  size="0.0008 0.016 0.0021213" quat="0.9238795 0 -0.3826834 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+
+            <!-- ============================================================
+                 Hole 2 (x = +0.040)
+                 ============================================================ -->
+            <geom name="rack_chamfer_y_pos_2" type="box" pos="0.04 0.0199981 0.0579981"
+                  size="0.016 0.0008 0.00344" quat="0.9238795 -0.3826834 0 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_chamfer_y_neg_2" type="box" pos="0.04 -0.0199981 0.0579981"
+                  size="0.016 0.0008 0.00344" quat="0.9238795 0.3826834 0 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_chamfer_x_pos_2" type="box" pos="0.0590657 0 0.0570657"
+                  size="0.0008 0.016 0.0021213" quat="0.9238795 0 0.3826834 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+            <geom name="rack_chamfer_x_neg_2" type="box" pos="0.0209343 0 0.0570657"
+                  size="0.0008 0.016 0.0021213" quat="0.9238795 0 -0.3826834 0"
+                  rgba="0.95 0.96 0.98 1" priority="1" condim="4" friction="0.6 0.005 0.0001"
+                  solref="0.004 1" solimp="0.95 0.99 0.001"/>
+
+            <!-- Hole entry / bottom target sites (rack-local coordinates). -->
+            <site name="rack_hole_0_entry" pos="-0.04 0 0.080" size="0.004"
+                  rgba="0.2 1 0.2 0.8"/>
+            <site name="rack_hole_0_bottom" pos="-0.04 0 0.006" size="0.004"
+                  rgba="1 0.6 0.1 0.8"/>
+            <site name="rack_hole_1_entry" pos="0.00 0 0.080" size="0.004"
+                  rgba="0.2 1 0.2 0.8"/>
+            <site name="rack_hole_1_bottom" pos="0.00 0 0.006" size="0.004"
+                  rgba="1 0.6 0.1 0.8"/>
+            <site name="rack_hole_2_entry" pos="0.04 0 0.080" size="0.004"
+                  rgba="0.2 1 0.2 0.8"/>
+            <site name="rack_hole_2_bottom" pos="0.04 0 0.006" size="0.004"
+                  rgba="1 0.6 0.1 0.8"/>
+        </body>
+    </worldbody>
+
+</mujocoinclude>

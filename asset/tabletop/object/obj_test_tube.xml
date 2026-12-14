@@ -1,0 +1,46 @@
+<mujocoinclude>
+
+    <!--
+        26 x 140 mm glass test tube.
+        Body frame origin is exactly at the centre of the flat tube bottom,
+        so the collision cylinder occupies local z in [0.000, 0.140].
+    -->
+    <worldbody>
+        <body name="body_obj_test_tube" pos="0.30 0.14 0.801">
+            <freejoint name="test_tube_joint"/>
+
+            <!-- Explicit inertial matching the 45 g collision cylinder:
+                 m = 0.045 kg, r = 0.013 m, h = 0.140 m.
+                 This prevents the visual-only geoms from inflating the mass. -->
+            <inertial pos="0 0 0.070" mass="0.045"
+                      diaginertia="7.540125e-05 7.540125e-05 3.8025e-06"/>
+
+            <!-- Collision layer: hidden in group 3, fully transparent. -->
+            <geom name="test_tube_col" type="cylinder" pos="0 0 0.070"
+                  size="0.013 0.070" mass="0.045" condim="4"
+                  friction="1.2 0.01 0.001" solref="0.004 1"
+                  solimp="0.95 0.99 0.001" group="3"
+                  rgba="0.8 0.9 1.0 0.0"/>
+
+            <!-- Visual layer: non-colliding. -->
+            <geom name="test_tube_glass" type="cylinder" pos="0 0 0.070"
+                  size="0.013 0.070" rgba="0.78 0.92 0.98 0.45"
+                  contype="0" conaffinity="0" group="2"/>
+            <geom name="test_tube_liquid" type="cylinder" pos="0 0 0.035"
+                  size="0.011 0.032" rgba="0.18 0.55 0.95 0.80"
+                  contype="0" conaffinity="0" group="2"/>
+            <geom name="test_tube_rim" type="cylinder" pos="0 0 0.138"
+                  size="0.014 0.002" rgba="0.92 0.96 1.0 0.85"
+                  contype="0" conaffinity="0" group="2"/>
+
+            <!-- Interface contract sites (body-local coordinates). -->
+            <site name="tube_bottom_site" pos="0 0 0.000" size="0.003"
+                  rgba="1 0.2 0.2 0.8"/>
+            <site name="tube_grasp_site" pos="0 0 0.120" size="0.003"
+                  rgba="0.2 1 0.2 0.8"/>
+            <site name="tube_top_site" pos="0 0 0.140" size="0.003"
+                  rgba="0.2 0.4 1 0.8"/>
+        </body>
+    </worldbody>
+
+</mujocoinclude>
