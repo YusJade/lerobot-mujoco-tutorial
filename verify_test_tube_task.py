@@ -551,6 +551,8 @@ def run_episode(env, hole, seed, collect_images=False):
     last_stage = policy.stage
     ctrl_steps = 0
     while ctrl_steps < MAX_CTRL_STEPS:
+        if not env.headless and not env.env.is_viewer_alive():
+            break
         env.step_env()
         if not env.env.loop_every(HZ=HZ):
             continue
@@ -558,6 +560,10 @@ def run_episode(env, hole, seed, collect_images=False):
         action, _, done = policy.act()
         env.step(action)
         ctrl_steps += 1
+
+        if not env.headless:
+            env.grab_image()
+            env.render(teleop=False)
 
         if policy.stage != last_stage:
             last_stage = policy.stage
@@ -577,7 +583,12 @@ def run_episode(env, hole, seed, collect_images=False):
 
     # Let the released tube settle and the servos converge.
     for _ in range(100):
+        if not env.headless and not env.env.is_viewer_alive():
+            break
         env.step_env()
+        if not env.headless and env.env.loop_every(HZ=HZ):
+            env.grab_image()
+            env.render(teleop=False)
 
     if collect_images:
         _capture(env, frames,
